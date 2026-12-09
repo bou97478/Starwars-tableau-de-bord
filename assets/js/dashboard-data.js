@@ -9,6 +9,7 @@ const DASH_UNITE_ID = "cellule-kayra";
 const DASH_SEED = {
   jour: 1,
   moral: 10,
+  devoir: { kaiya: 0, clones: 0 },
   ressources: { nourriture: 80, energie: 80, munitions: 80, credits: 500 },
   systemes: [
     { id: "sys-vaisseau", nom: "Le Furet de Mestra (vaisseau)", type: "Véhicule", structure_max: 10, structure: 10, avaries: [] },
@@ -76,6 +77,7 @@ async function loadDash() {
         if (sys.structure_max == null) sys.structure_max = 10;
         if (sys.structure == null) sys.structure = sys.structure_max;
       });
+      if (!d.devoir) d.devoir = { kaiya: 0, clones: 0 };
       return d;
     }
   } catch (e) { console.error(e); }
