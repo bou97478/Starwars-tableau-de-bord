@@ -62,6 +62,25 @@
     <div class="suggestion-box" id="suggestion-box"></div>
   </div>
 
+  <!-- ============ DEVOIR ============ -->
+  <div class="section-title"><h2>Devoir</h2><div class="rule"></div></div>
+  <div class="three-col">
+    <div class="gauge-card">
+      <div class="gh"><span class="label">Cellule de Kaiya</span><span class="val" id="devoir-kaiya-val">0</span></div>
+      <div class="gauge-controls">
+        <button class="btn small" onclick="adjustDevoir('kaiya', -1)">−1</button>
+        <button class="btn small" onclick="adjustDevoir('kaiya', 1)">+1</button>
+      </div>
+    </div>
+    <div class="gauge-card">
+      <div class="gh"><span class="label">Clones</span><span class="val" id="devoir-clones-val">0</span></div>
+      <div class="gauge-controls">
+        <button class="btn small" onclick="adjustDevoir('clones', -1)">−1</button>
+        <button class="btn small" onclick="adjustDevoir('clones', 1)">+1</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ============ RESSOURCES | ACTIONS EN COURS | SYSTÈMES (trois colonnes) ============ -->
   <div class="three-col">
     <div>
