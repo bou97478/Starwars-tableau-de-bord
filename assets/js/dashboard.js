@@ -34,6 +34,17 @@ function adjustMoral(delta) {
   DB.moral = clamp(DB.moral + delta, 0, 15);
   persistDash();
 }
+// ---------------- DEVOIR ----------------
+function renderDevoir() {
+  if (!DB.devoir) DB.devoir = { kaiya: 0, clones: 0 };
+  document.getElementById("devoir-kaiya-val").textContent = DB.devoir.kaiya;
+  document.getElementById("devoir-clones-val").textContent = DB.devoir.clones;
+}
+function adjustDevoir(groupe, delta) {
+  if (!DB.devoir) DB.devoir = { kaiya: 0, clones: 0 };
+  DB.devoir[groupe] = Math.max(0, DB.devoir[groupe] + delta);
+  persistDash();
+}
 function proposerEvenement() {
   const tier = moralTier(DB.moral);
   const list = MORAL_EVENTS[tier.key];
@@ -460,6 +471,7 @@ async function doResetDash() {
 
 function renderAll() {
   renderMoral();
+  renderDevoir();
   renderRessources();
   renderSystemes();
   renderMobilises();
