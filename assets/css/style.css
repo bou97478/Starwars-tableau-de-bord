@@ -1119,3 +1119,50 @@ footer{
 .view-tab.active{
   background:var(--amber); color:var(--night); border-color:var(--amber); font-weight:700;
 }
+
+
+/* ============================================================
+   ARBRES DE TALENTS + XP (éditeur)
+   ============================================================ */
+.dyn-row input[type=checkbox]{ flex:0 0 auto; width:auto; }
+.cp-career-label{
+  flex:0 0 auto; display:inline-flex; align-items:center; gap:3px; cursor:pointer;
+  color:var(--amber); font-size:13px; margin:0; text-transform:none; letter-spacing:0;
+}
+.cp-cost{
+  flex:0 0 auto; min-width:92px; text-align:right;
+  font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--ink-dim);
+}
+.tree-head{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:8px 0; }
+.tree-src{ font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--ink-dim); letter-spacing:.08em; text-transform:uppercase; }
+.tree-grid{ display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; margin:10px 0; }
+@media (max-width:600px){ .tree-grid{ grid-template-columns:repeat(2, 1fr); } }
+.tcell{
+  position:relative; text-align:left; cursor:pointer;
+  background:var(--panel-2); border:1px solid var(--line); color:var(--ink);
+  padding:9px 10px 9px; min-height:66px;
+  font-family:'Inter',sans-serif; font-size:12px; line-height:1.25;
+  transition:border-color .15s, background .15s, opacity .15s;
+}
+.tcell:hover{ border-color:var(--teal); }
+.tcell .t-cost{ display:block; font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--amber); margin-bottom:4px; }
+.tcell .t-name{ display:block; font-weight:600; }
+.tcell .t-rank{ position:absolute; top:7px; right:9px; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--teal); font-weight:700; }
+.tcell.owned{ background:rgba(95,179,172,.2); border-color:var(--teal); }
+.tcell.owned .t-name{ color:var(--teal); }
+.tcell.locked{ opacity:.35; cursor:not-allowed; }
+.tcell.locked:hover{ border-color:var(--line); }
+.tree-detail{
+  min-height:56px; padding:12px 14px; margin-top:6px;
+  background:var(--night); border:1px dashed var(--line); border-left:3px solid var(--amber);
+  font-size:13px; color:var(--ink-dim); line-height:1.5;
+}
+.tree-detail strong{ color:var(--ink); }
+.xp-line{
+  display:flex; align-items:center; gap:10px; padding:6px 0;
+  border-bottom:1px solid var(--line); font-size:13px;
+}
+.xp-line:last-child{ border-bottom:none; }
+.xp-cout{ flex:0 0 64px; font-family:'JetBrains Mono',monospace; color:var(--amber); font-size:12px; }
+.xp-type{ flex:0 0 100px; font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--ink-dim); text-transform:uppercase; letter-spacing:.05em; }
+.xp-label{ flex:1; }
