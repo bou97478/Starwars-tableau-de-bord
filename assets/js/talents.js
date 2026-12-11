@@ -6,7 +6,7 @@
 
 const TALENT_TREES = {
   "As": {
-    "Artilleur": { src:"AR", bonus:[], cells:[
+    "Artilleur": { src:"AR", bonus:["Artillerie", "Distance (armes lourdes)", "Résistance", "Sang-froid"], cells:[
       {"r": 5, "c": 0, "n": "Dur au mal", "d": "Vous pouvez réduire le résultat d’une blessure critique de 10 par rang de Dur au mal, jusqu’à un minimum de 1."},
       {"r": 10, "c": 0, "n": "Endurci", "d": "Augmentez votre seuil de blessure de +2."},
       {"r": 15, "c": 0, "n": "Dur au mal", "d": "Vous pouvez réduire le résultat d’une blessure critique de 10 par rang de Dur au mal, jusqu’à un minimum de 1."},
@@ -28,7 +28,7 @@ const TALENT_TREES = {
       {"r": 20, "c": 3, "n": "Bouche d’entrée", "d": "Avant d’attaquer un vaisseau ou un véhicule, vous pouvez dépenser 1 point de Destin pour ignorer les effets de la règle Massif."},
       {"r": 25, "c": 3, "n": "Visée juste", "d": "Une fois par round, vous pouvez exécuter une manœuvre de Visée juste pour obtenir tous les bénéfices associés au fait de viser et améliorer 1 dé du test de combat par rang de Visée juste."}
     ]},
-    "Fonceur": { src:"AR", bonus:[], cells:[
+    "Fonceur": { src:"AR", bonus:["Artillerie", "Calme", "Mécanique", "Pilotage (planétaire)"], cells:[
       {"r": 5, "c": 0, "n": "Pleins gaz", "d": "Entreprenez une action de Pleins gaz ; effectuez un test de Pilotage Difficile (◆ ◆ ◆) pour augmenter de 1 la vitesse maximale d’un vaisseau pendant un nombre de rounds égal à votre Ruse."},
       {"r": 10, "c": 0, "n": "Robustesse", "d": "Augmentez votre seuil de stress de +1."},
       {"r": 15, "c": 0, "n": "Pleins gaz (Amélioré)", "d": "Subissez 1 point de stress pour tenter Pleins gaz au prix d’une manœuvre en réduisant la difficulté à Moyenne (◆◆)."},
@@ -50,7 +50,7 @@ const TALENT_TREES = {
       {"r": 20, "c": 3, "n": "As de la mécanique", "d": "Retirez ■ par rang d’As de la mécanique à vos tests de Mécanique. Le coût en crédits pour ajouter des mods sur des kits est réduit de moitié."},
       {"r": 25, "c": 3, "n": "Entraînement", "d": "Vous gagnez +1 dans une caractéristique. Cela ne permet pas d’augmenter une caractéristique au-delà de 6."}
     ]},
-    "Pilote": { src:"AR", bonus:[], cells:[
+    "Pilote": { src:"AR", bonus:["Artillerie", "Astrogation", "Pilotage (espace)", "Pilotage (planétaire)"], cells:[
       {"r": 5, "c": 0, "n": "Pleins gaz", "d": "Entreprenez une action de Pleins gaz ; effectuez un test de Pilotage Difficile (◆◆◆) pour augmenter de 1 la vitesse maximale d’un vaisseau pendant un nombre de rounds égal à votre Ruse."},
       {"r": 10, "c": 0, "n": "Pilote chevronné", "d": "Retirez ■ par rang de Pilote chevronné à tous vos tests de Pilotage (planétaire) et de Pilotage (espace)."},
       {"r": 15, "c": 0, "n": "Pleins gaz (Amélioré)", "d": "Subissez 1 point de stress pour tenter Pleins gaz au prix d’une manœuvre en réduisant la difficulté à Moyenne (◆ ◆)."},
@@ -74,7 +74,7 @@ const TALENT_TREES = {
     ]}
   },
   "Diplomate": {
-    "Agitateur": { src:"AR", bonus:[], cells:[
+    "Agitateur": { src:"AR", bonus:["Coercition", "Connaissance (pègre)", "Système D", "Tromperie"], cells:[
       {"r": 5, "c": 0, "n": "Bénéfice du doute", "d": "Retirez ■ par rang en Bénéfice du doute à tous vos tests de Coercition et de Tromperie."},
       {"r": 10, "c": 0, "n": "Dégourdi", "d": "Retirez ■ par rang de Dégourdi à vos tests de Connaissance (pègre) et de Système D."},
       {"r": 15, "c": 0, "n": "Persuasion", "d": "Retirez ■ par rang de Persuasion à vos tests de Magouilles et de Tromperie."},
@@ -96,7 +96,7 @@ const TALENT_TREES = {
       {"r": 20, "c": 3, "n": "Intimidant", "d": "Vous pouvez subir un certain nombre de points de stress pour dégrader autant de dés de difficulté des tests de Coercition que vous effectuez, ou pour améliorer autant de dés de difficulté des tests de Coercition qui vous prennent pour cible. Le stress ainsi subi ne peut pas dépasser votre rang en Intimidation."},
       {"r": 25, "c": 3, "n": "Incitation à la rébellion", "d": "Une fois par séance de jeu, vous pouvez entreprendre l’action d’Incitation à la Rébellion ; effectuez un test de Coercition Difficile(◆◆◆) pour qu’un nombre d’individus allant jusqu’à votre rang de Coercition s’insurgent jusqu’à la fin de la rencontre."}
     ]},
-    "Ambassadeur": { src:"AR", bonus:[], cells:[
+    "Ambassadeur": { src:"AR", bonus:["Charme", "Connaissance (Mondes du Noyau)", "Négociation", "Sang-froid"], cells:[
       {"r": 5, "c": 0, "n": "Quelconque", "d": "Améliorez 1 dé de difficulté des tests visant à vous identifier par rang de Quelconque."},
       {"r": 10, "c": 0, "n": "Quelconque", "d": "Améliorez 1 dé de difficulté des tests visant à vous identifier par rang de Quelconque."},
       {"r": 15, "c": 0, "n": "Irrésistible", "d": "Retirez ■ par rang d’Irrésistible à tous vos tests de Charme et de Commandement."},
@@ -118,7 +118,7 @@ const TALENT_TREES = {
       {"r": 20, "c": 3, "n": "Esquive", "d": "Quand vous êtes la cible d’un test de combat, vous pouvez esquiver au prix d’une broutille, mais subissez du stress qui ne peut dépasser votre rang d’Esquive. Ensuite, améliorez autant de dés de difficulté du test que de stress subi."},
       {"r": 25, "c": 3, "n": "Sixième sens", "d": "Augmentez votre défense à distance de 1."}
     ]},
-    "Intendant": { src:"AR", bonus:[], cells:[
+    "Intendant": { src:"AR", bonus:["Informatique", "Magouilles", "Négociation", "Vigilance"], cells:[
       {"r": 5, "c": 0, "n": "Relations", "d": "Une fois par séance de jeu, quand vous tentez d’acheter un objet disponible légalement, réduisez sa rareté de 1 par rang de Relations."},
       {"r": 10, "c": 0, "n": "Beau parleur", "d": "Quand vous acquérez ce talent, choisissez 1 compétence : Charme, Coercition, Négociation ou Tromperie. Quand vous effectuez des tests avec cette compétence, vous pouvez dépenser ✧ pour gagner un nombre de ✦ supplémentaires égal à votre rang de Beau parleur."},
       {"r": 15, "c": 0, "n": "Robustesse", "d": "Augmentez votre seuil de stress de +1."},
@@ -142,7 +142,7 @@ const TALENT_TREES = {
     ]}
   },
   "Espion": {
-    "Éclaireur": { src:"AR", bonus:[], cells:[
+    "Éclaireur": { src:"AR", bonus:["Athlétisme", "Médecine", "Pilotage (planétaire)", "Survie"], cells:[
       {"r": 5, "c": 0, "n": "Récupération rapide", "d": "Quand vous éliminez du stress après une rencontre, débarrassez-vous de 1 point de stress supplémentaire par rang de Récupération rapide."},
       {"r": 10, "c": 0, "n": "Subsistance", "d": "Retirez jusqu’à ■ ■ aux tests de compétence pour trouver de la nourriture, de l’eau ou un abri. Ces tests de Survie prennent moitié moins de temps que la normale."},
       {"r": 15, "c": 0, "n": "Récupération rapide", "d": "Quand vous éliminez du stress après une rencontre, débarrassez-vous de 1 point de stress supplémentaire par rang de Récupération rapide."},
@@ -164,7 +164,7 @@ const TALENT_TREES = {
       {"r": 20, "c": 3, "n": "Coup éclair", "d": "Ajoutez ■ par rang de Coup éclair à vos tests de combat contre les cibles qui n’ont pas encore agi de la rencontre."},
       {"r": 25, "c": 3, "n": "Désorientation", "d": "Après avoir touché avec un test de combat, vous pouvez dépenser ✶ ✶ pour désorienter la cible pour un nombre de rounds égal à votre rang de Désorientation."}
     ]},
-    "Slicer": { src:"AR", bonus:[], cells:[
+    "Slicer": { src:"AR", bonus:["Connaissance (éducation)", "Connaissance (pègre)", "Discrétion", "Informatique"], cells:[
       {"r": 5, "c": 0, "n": "Craqueur de codes", "d": "Retirez ■ par rang de Craqueur de code aux tests pour percer un code ou décrypter des communications. Retirez 1 dé de difficulté aux tests pour percer un code ou décrypter des communications."},
       {"r": 10, "c": 0, "n": "Slicer stratégique", "d": "Quand vous défendez un système informatique, ajoutez ■ par rang de Slicer stratégique aux tests de votre adversaire."},
       {"r": 15, "c": 0, "n": "Programmeur-né", "d": "Une fois par séance de jeu, vous pouvez relancer 1 test d’Informatique ou d’Astrogation."},
@@ -186,7 +186,7 @@ const TALENT_TREES = {
       {"r": 20, "c": 3, "n": "Détermination", "d": "Quand le personnage subit involontairement du stress, il en reçoit 1 point de moins par rang de Détermination, pour un minimum de 1."},
       {"r": 25, "c": 3, "n": "Entraînement", "d": "Vous gagnez +1 dans une caractéristique. Cela ne permet pas d’augmenter une caractéristique au-delà de 6."}
     ]},
-    "Taupe": { src:"AR", bonus:[], cells:[
+    "Taupe": { src:"AR", bonus:["Corps à corps", "Magouilles", "Système D", "Tromperie"], cells:[
       {"r": 5, "c": 0, "n": "Robustesse", "d": "Augmentez votre seuil de stress de +1."},
       {"r": 10, "c": 0, "n": "Coup assommant", "d": "Quand vous effectuez des tests de Corps à corps, vous pouvez choisir d’infliger des dégâts de stress et non de blessure. L’encaissement s’applique néanmoins."},
       {"r": 15, "c": 0, "n": "Renversement", "d": "Après avoir touché avec une attaque au corps à corps, vous pouvez dépenser ✧ pour jeter la cible à terre."},
@@ -210,7 +210,7 @@ const TALENT_TREES = {
     ]}
   },
   "Ingénieur": {
-    "Mécanicien": { src:"AR", bonus:[], cells:[
+    "Mécanicien": { src:"AR", bonus:["Magouilles", "Mécanique", "Pilotage (espace)", "Pugilat"], cells:[
       {"r": 5, "c": 0, "n": "As de la mécanique", "d": "Retirez ■ par rang d’As de la mécanique à vos tests de Mécanique. Le coût en crédits pour ajouter des mods sur des kits est réduit de moitié."},
       {"r": 10, "c": 0, "n": "Dépannage de récup’", "d": "Une fois par séance de jeu, entreprenez une action de Dépannage de récup’ ; effectuez un test de Mécanique Facile (◆) pour récupérer des pièces sur un appareil en état de marche afin d’en réparer un autre sans pour autant nuire au bon fonctionnement du premier."},
       {"r": 15, "c": 0, "n": "Réparations solides", "d": "Quand vous réparez un véhicule ou un vaisseau spatial, vous restaurez +1 dégât de coque supplémentaire par rang de Réparations solides."},
@@ -232,7 +232,7 @@ const TALENT_TREES = {
       {"r": 20, "c": 3, "n": "Tête dure", "d": "Lorsque vous êtes étourdi ou désorienté, entreprenez l’action de Tête dure ; effectuez un test de Sang-froid Intimidant (◆ ◆ ◆ ◆) pour vous débarrasser de ce statut. La difficulté diminue de 1 par rang supplémentaire de Tête dure."},
       {"r": 25, "c": 3, "n": "Tête dure (Amélioré)", "d": "Lorsque vous êtes neutralisé pour avoir dépassé votre seuil de stress, vous pouvez entreprendre une action de Tête dure plus difficile pour ramener votre stress à 1 point au-dessous de votre seuil."}
     ]},
-    "Saboteur": { src:"AR", bonus:[], cells:[
+    "Saboteur": { src:"AR", bonus:["Coordination", "Discrétion", "Magouilles", "Mécanique"], cells:[
       {"r": 5, "c": 0, "n": "Détermination", "d": "Quand le personnage subit involontairement du stress, il en reçoit 1 point de moins par rang de Détermination, pour un minimum de 1."},
       {"r": 10, "c": 0, "n": "Robustesse", "d": "Augmentez votre seuil de stress de +1."},
       {"r": 15, "c": 0, "n": "Faut pas rester là", "d": "Vous pouvez dépenser 1 point de Destin pour effectuer une manœuvre Se déplacer au prix d’une broutille pour tenter de vous mettre à l’abri ou hors de portée du Souffle d’une arme ou d’une explosion."},
@@ -254,7 +254,7 @@ const TALENT_TREES = {
       {"r": 20, "c": 3, "n": "Endurci", "d": "Augmentez votre seuil de blessure de +2."},
       {"r": 25, "c": 3, "n": "Tête dure (Amélioré)", "d": "Lorsque vous êtes neutralisé pour avoir dépassé votre seuil de stress, vous pouvez entreprendre une action de Tête dure plus difficile pour ramener votre stress à 1 point au-dessous de votre seuil."}
     ]},
-    "Scientifique": { src:"AR", bonus:[], cells:[
+    "Scientifique": { src:"AR", bonus:["Connaissance (culture)", "Connaissance (éducation)", "Informatique", "Médecine"], cells:[
       {"r": 5, "c": 0, "n": "Connaissances spécialisées", "d": "Quand vous acquérez ce talent, choisissez une compétence de Connaissance. Lorsque vous effectuez un test avec cette compétence, vous pouvez dépenser ✧ pour obtenir des succès supplémentaires égaux à votre rang de Connaissances spécialisées."},
       {"r": 10, "c": 0, "n": "Chercheur", "d": "Retirez ■ par rang de Chercheur aux tests de Connaissance. Les recherches entreprises prennent deux fois moins de temps."},
       {"r": 15, "c": 0, "n": "Érudit reconnu", "d": "Dégradez 1 dé de difficulté par rang d’Érudit reconnu lors des tests pour interagir avec des institutions académiques."},
@@ -278,7 +278,7 @@ const TALENT_TREES = {
     ]}
   },
   "Soldat": {
-    "Commando": { src:"AR", bonus:[], cells:[
+    "Commando": { src:"AR", bonus:["Corps à corps", "Pugilat", "Résistance", "Survie"], cells:[
       {"r": 5, "c": 0, "n": "Entraînement physique", "d": "Ajoutez ■ par rang d’Entraînement physique aux tests d’Athlétisme et de Résistance."},
       {"r": 10, "c": 0, "n": "Endurci", "d": "Augmentez votre seuil de blessure de +2."},
       {"r": 15, "c": 0, "n": "Antitoxine", "d": "Ajoutez ■ par rang d’Antitoxine à tous les tests pour résister aux poisons, venins et autres toxines, ou pour s’en remettre. Réduisez la durée des poisons de 1 round par rang d’Antitoxine, jusqu’à un minimum de 1."},
@@ -300,7 +300,7 @@ const TALENT_TREES = {
       {"r": 20, "c": 3, "n": "Renversement", "d": "Après avoir touché avec une attaque au corps à corps, vous pouvez dépenser ✧ pour jeter la cible à terre."},
       {"r": 25, "c": 3, "n": "Force surhumaine", "d": "Ajoutez 1 point de dégâts par rang de Force surhumaine à un coup réussi de Corps à corps ou de Pugilat."}
     ]},
-    "Tireur d’élite": { src:"AR", bonus:[], cells:[
+    "Tireur d’élite": { src:"AR", bonus:["Calme", "Distance (armes légères)", "Distance (armes lourdes)", "Perception"], cells:[
       {"r": 5, "c": 0, "n": "Pisteur chevronné", "d": "Retirez ■ par rang de Pisteur chevronné aux tests effectués pour suivre ou trouver des traces. Réduisez de moitié le temps nécessaire pour suivre une cible."},
       {"r": 10, "c": 0, "n": "Robustesse", "d": "Augmentez votre seuil de stress de +1."},
       {"r": 15, "c": 0, "n": "Stabilité", "d": "Effectuez une manœuvre pour retirer ■ par rang de Stabilité à votre prochaine action. Cela ne peut retirer que les ■ liés à l’environnement."},
@@ -322,7 +322,7 @@ const TALENT_TREES = {
       {"r": 20, "c": 3, "n": "Coup handicapant", "d": "Augmentez de 1 la difficulté du prochain test de combat. Si le test inflige des dégâts, la cible subit 1 point de stress chaque fois qu’elle se déplace jusqu’à la fin de la rencontre."},
       {"r": 25, "c": 3, "n": "Coup ciblé", "d": "Après avoir réussi une attaque, vous pouvez dépenser 1 point de Destin pour ajouter des dégâts égaux à votre Agilité à un coup."}
     ]},
-    "Urgentiste": { src:"AR", bonus:[], cells:[
+    "Urgentiste": { src:"AR", bonus:["Connaissance (xénologie)", "Médecine", "Résistance", "Vigilance"], cells:[
       {"r": 5, "c": 0, "n": "Subsistance", "d": "Retirez jusqu’à ■ ■ aux tests de compétence pour trouver de la nourriture, de l’eau ou un abri. Ces tests de Survie prennent moitié moins de temps que la normale."},
       {"r": 10, "c": 0, "n": "Endurci", "d": "Augmentez votre seuil de blessure de +2."},
       {"r": 15, "c": 0, "n": "Accompli", "d": "Choisissez 2 compétences. Elles deviennent à tout jamais des compétences de carrière."},
@@ -346,7 +346,7 @@ const TALENT_TREES = {
     ]}
   },
   "Stratège": {
-    "Chef d’escadron": { src:"AR", bonus:[], cells:[
+    "Chef d’escadron": { src:"AR", bonus:["Artillerie", "Mécanique", "Pilotage (espace)", "Pilotage (planétaire)"], cells:[
       {"r": 5, "c": 0, "n": "Robustesse", "d": "Augmentez votre seuil de stress de +1."},
       {"r": 10, "c": 0, "n": "Officier supérieur", "d": "Entreprenez l’action d’Officier supérieur ; effectuez un test de Commandement Moyen (◆ ◆). Un nombre d’alliés égal à votre Présence peuvent exécuter 1 manœuvre immédiate à condition de subir 1 point de stress."},
       {"r": 15, "c": 0, "n": "Autorité naturelle", "d": "Ajoutez ■ par rang d’Autorité naturelle quand vous effectuez un test de Commandement. Les cibles affectées ajoutent ■ aux tests de Sang-froid pour les prochaines 24 heures."},
@@ -368,7 +368,7 @@ const TALENT_TREES = {
       {"r": 20, "c": 3, "n": "Difficile à viser", "d": "Le véhicule ou vaisseau piloté par le personnage est considéré comme ayant 1 point de gabarit de moins quand il est attaqué."},
       {"r": 25, "c": 3, "n": "As de la manœuvre", "d": "Une fois par rencontre, vous pouvez entreprendre l’action d’As de la manœuvre. Choisissez 1 adversaire et effectuez un test opposé de Pilotage (planétaire ou espace) pour l’empêcher de vous attaquer pour un nombre de rounds égal à votre Agilité."}
     ]},
-    "Commodore": { src:"AR", bonus:[], cells:[
+    "Commodore": { src:"AR", bonus:["Astrogation", "Connaissance (Bordure extérieure)", "Connaissance (éducation)", "Informatique"], cells:[
       {"r": 5, "c": 0, "n": "Réparations solides", "d": "Quand vous réparez un véhicule ou un vaisseau spatial, vous restaurez +1 dégât de coque additionnel par rang de Réparations solides."},
       {"r": 10, "c": 0, "n": "Schémas connus", "d": "Une fois par partie, exécutez la manœuvre de Schémas connus ; effectuez un test de Connaissance (éducation) Difficile (◆ ◆ ◆). Un succès signifie que vous connaissez bien le plan d’un bâtiment ou d’un vaisseau."},
       {"r": 15, "c": 0, "n": "Réparations solides", "d": "Quand vous réparez un véhicule ou un vaisseau spatial, vous restaurez +1 dégât de coque additionnel par rang de Réparations solides."},
@@ -390,7 +390,7 @@ const TALENT_TREES = {
       {"r": 20, "c": 3, "n": "Expert stellaire", "d": "Une fois par round, subissez 2 points de stress pour retirer 1 dé de difficulté de votre prochain test d’Astrogation, jusqu’à un minimum de Facile (◆)."},
       {"r": 25, "c": 3, "n": "Cartographie de la galaxie", "d": "Retirez ■ par rang de Cartographie de la galaxie aux tests d’Astrogation. Les tests d’Astrogation demandent moitié moins de temps."}
     ]},
-    "Tacticien": { src:"AR", bonus:[], cells:[
+    "Tacticien": { src:"AR", bonus:["Commandement", "Distance (armes lourdes)", "Pugilat", "Sang-froid"], cells:[
       {"r": 5, "c": 0, "n": "Baroudeur", "d": "Retirez ■ par rang de Baroudeur aux tests effectués pour se déplacer au sol ou pour gérer les effets d’un environnement. Réduisez de moitié le temps de voyage terrestre."},
       {"r": 10, "c": 0, "n": "Baroudeur", "d": "Retirez ■ par rang de Baroudeur aux tests effectués pour se déplacer au sol ou pour gérer les effets d’un environnement. Réduisez de moitié le temps de voyage terrestre."},
       {"r": 15, "c": 0, "n": "Baroudeur-né", "d": "Une fois par partie, vous pouvez relancer 1 test de Résistance ou de Survie."},
@@ -414,7 +414,7 @@ const TALENT_TREES = {
     ]}
   },
   "Universel": {
-    "Recrue": { src:"AR", bonus:[], cells:[
+    "Recrue": { src:"AR", bonus:["Athlétisme", "Sang-froid", "Survie", "Vigilance"], cells:[
       {"r": 5, "c": 0, "n": "Entraînement au combat de base", "d": "Pugilat et Distance (armes légères) deviennent des compétences de carrière."},
       {"r": 10, "c": 0, "n": "Second souffle", "d": "Une fois par rencontre, vous pouvez utiliser Second souffle au prix d’une broutille et éliminer autant de points de stress que votre rang de Second souffle."},
       {"r": 15, "c": 0, "n": "Arme en main", "d": "Une fois par round, vous pouvez dégainer ou rengainer une arme, ou sortir ou ranger un objet accessible au prix d’une broutille."},
@@ -1389,9 +1389,40 @@ const TALENT_TREES = {
   }
 };
 
-// Compétences de carrière connues (seules celles présentes dans les PDF fournis).
-// À COMPLÉTER pour les autres carrières : { "Carrière": ["Compétence", ...] }
+// Compétences de carrière par carrière (ACE, FD, Soldats clones).
+// Carrières AOR (As, Diplomate, Espion, Ingénieur, Soldat, Stratège, Universel) : à compléter.
+// Noms alignés sur ceux de data.js ; vérifier qu'ils existent dans skills.js.
 const CARRIERE_COMPETENCES = {
+  "Chasseur de primes": [
+    "Athlétisme",
+    "Armes lourdes",
+    "Perception",
+    "Pilotage planétaire",
+    "Pilotage spatial",
+    "Pugilat",
+    "Système D",
+    "Vigilance"
+  ],
+  "Colon": [
+    "Charme",
+    "Commandement",
+    "Connaissance (Culture)",
+    "Connaissance (Éducation)",
+    "Connaissance (Mondes du Noyau)",
+    "Négociation",
+    "Système D",
+    "Tromperie"
+  ],
+  "Explorateur": [
+    "Astrogation",
+    "Calme",
+    "Bordure extérieure",
+    "Connaissance (Culture)",
+    "Connaissance (Xénologie)",
+    "Perception",
+    "Pilotage spatial",
+    "Survie"
+  ],
   "Mercenaire": [
     "Athlétisme",
     "Corps à corps",
@@ -1402,6 +1433,74 @@ const CARRIERE_COMPETENCES = {
     "Sang-froid",
     "Vigilance"
   ],
+  "Contrebandier": [
+    "Pègre",
+    "Coordination",
+    "Magouilles",
+    "Perception",
+    "Pilotage spatial",
+    "Système D",
+    "Tromperie",
+    "Vigilance"
+  ],
+  "Technicien": [
+    "Astrogation",
+    "Bordure extérieure",
+    "Coordination",
+    "Informatique",
+    "Mécanique",
+    "Perception",
+    "Pilotage planétaire",
+    "Sang-froid"
+  ],
+  "Consulaire": [
+    "Calme",
+    "Commandement",
+    "Connaissance (Culture)",
+    "Connaissance (Éducation)",
+    "Négociation",
+    "Sang-froid"
+  ],
+  "Errant": [
+    "Connaissance (Xénologie)",
+    "Armes lourdes",
+    "Pilotage spatial",
+    "Pilotage planétaire",
+    "Survie",
+    "Vigilance"
+  ],
+  "Gardien": [
+    "Calme",
+    "Corps à corps",
+    "Pugilat",
+    "Résistance",
+    "Sang-froid",
+    "Vigilance"
+  ],
+  "Guerrier": [
+    "Athlétisme",
+    "Calme",
+    "Corps à corps",
+    "Perception",
+    "Pugilat",
+    "Survie"
+  ],
+  "Mystique": [
+    "Charme",
+    "Coercition",
+    "Bordure extérieure",
+    "Connaissance (Culture)",
+    "Perception",
+    "Vigilance"
+  ],
+  "Sentinelle": [
+    "Connaissance (Mondes du Noyau)",
+    "Discrétion",
+    "Informatique",
+    "Magouilles",
+    "Perception",
+    "Tromperie"
+  ],
   "Soldat clone": [
     "Athlétisme",
     "Pugilat",
@@ -1410,6 +1509,66 @@ const CARRIERE_COMPETENCES = {
     "Médecine",
     "Armes lourdes",
     "Armes légères",
+    "Vigilance"
+  ],
+  "As": [
+    "Artillerie",
+    "Astrogation",
+    "Calme",
+    "Armes légères",
+    "Mécanique",
+    "Perception",
+    "Pilotage spatial",
+    "Pilotage planétaire"
+  ],
+  "Diplomate": [
+    "Charme",
+    "Commandement",
+    "Bordure extérieure",
+    "Connaissance (Culture)",
+    "Connaissance (Mondes du Noyau)",
+    "Connaissance (Xénologie)",
+    "Négociation",
+    "Tromperie"
+  ],
+  "Espion": [
+    "Calme",
+    "Art de la guerre",
+    "Coordination",
+    "Discrétion",
+    "Informatique",
+    "Magouilles",
+    "Perception",
+    "Tromperie"
+  ],
+  "Ingénieur": [
+    "Athlétisme",
+    "Connaissance (Éducation)",
+    "Armes légères",
+    "Informatique",
+    "Mécanique",
+    "Perception",
+    "Pilotage spatial",
+    "Vigilance"
+  ],
+  "Soldat": [
+    "Athlétisme",
+    "Art de la guerre",
+    "Corps à corps",
+    "Armes légères",
+    "Armes lourdes",
+    "Médecine",
+    "Pugilat",
+    "Survie"
+  ],
+  "Stratège": [
+    "Calme",
+    "Coercition",
+    "Commandement",
+    "Art de la guerre",
+    "Armes légères",
+    "Perception",
+    "Sang-froid",
     "Vigilance"
   ]
 };
