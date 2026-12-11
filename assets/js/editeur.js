@@ -641,7 +641,7 @@ function renderTalentTree() {
       const owned = pfTalents.some(t => t.cle === cle);
       const locked = liens && !owned && !talentAccessible(car, spec, r, c);
       html += `<button type="button" class="tcell${owned ? " owned" : ""}${locked ? " locked" : ""}" data-r="${r}" data-c="${c}" title="${attr(cell.d)}">
-        <span class="t-cost">${r} XP</span><span class="t-name">${escapeHtml(cell.n)}</span>
+        <span class="t-cost"><span class="t-check">${owned ? "☑" : "☐"}</span>${r} XP</span><span class="t-name">${escapeHtml(cell.n)}</span>
         ${owned ? `<span class="t-rank">×${rangs[normKey(cell.n)]}</span>` : ""}</button>`;
     }
   });
@@ -1182,5 +1182,11 @@ function refreshAll() {
 async function initEditeur() {
   DATA = await loadData();
   refreshAll();
+  // Raccourci depuis une fiche : editeur.html?edit=<id> ouvre directement le formulaire
+  const editId = qParam("edit");
+  if (editId && DATA.personnages.some(p => p.id === editId)) {
+    document.querySelector('.tab-btn[data-tab="personnages"]').click();
+    openPersonnageForm(editId);
+  }
 }
 initEditeur();

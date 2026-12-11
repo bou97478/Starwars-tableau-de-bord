@@ -193,6 +193,7 @@ function renderCharacterSheet(container, p) {
       <div class="eyebrow">Dossier personnage${isSbires ? " — groupe de sbires" : isVaisseau ? " — vaisseau" : ""}</div>
       <h1>${escapeHtml(p.nom)}</h1>
       <p class="lead">${escapeHtml(roleLine)}</p>
+      <a class="btn small edit-shortcut" href="${ROOT}editeur.html?edit=${encodeURIComponent(p.id)}">✎ Éditer cette fiche</a>
     </div>
 
     <div class="sheet">
