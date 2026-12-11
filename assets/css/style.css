@@ -1166,3 +1166,8 @@ footer{
 .xp-cout{ flex:0 0 64px; font-family:'JetBrains Mono',monospace; color:var(--amber); font-size:12px; }
 .xp-type{ flex:0 0 100px; font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--ink-dim); text-transform:uppercase; letter-spacing:.05em; }
 .xp-label{ flex:1; }
+
+.edit-shortcut{ margin-top:10px; }
+.t-check{ display:inline-block; width:16px; font-size:15px; color:var(--ink-dim); margin-right:2px; vertical-align:-2px; }
+.tcell.owned .t-check{ color:var(--amber); }
+.tcell:hover .t-check{ color:var(--teal); }
