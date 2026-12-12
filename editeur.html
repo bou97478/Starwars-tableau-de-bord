@@ -104,8 +104,8 @@
 
       <div class="field-row">
         <div class="field"><label>Obligation / Devoir</label><input type="text" id="pf-obligation"></div>
-        <div class="field"><label>Carrière</label><input type="text" id="pf-carriere"></div>
-        <div class="field"><label>Spécialisation</label><input type="text" id="pf-specialisation"></div>
+        <div class="field"><label>Carrière</label><select id="pf-carriere" onchange="onCarriereChange()"></select><input type="text" id="pf-carriere-libre" placeholder="Nom de la carrière" style="display:none; margin-top:6px;"></div>
+        <div class="field"><label>Spécialisation</label><select id="pf-specialisation" onchange="onSpecialisationChange()"></select><input type="text" id="pf-specialisation-libre" placeholder="Nom de la spécialisation" style="display:none; margin-top:6px;"></div>
       </div>
 
       <div class="field"><label>Portrait</label>
@@ -145,6 +145,26 @@
       <div class="section-title"><h2>Capacités spéciales</h2><div class="rule"></div></div>
       <div class="dyn-list" id="pf-capacites"></div>
       <button class="btn small" onclick="addCapaciteRow()">+ Ajouter une capacité</button>
+
+      <div id="pf-block-progression">
+        <div class="section-title"><h2>Expérience &amp; talents</h2><div class="rule"></div></div>
+        <div class="field-row">
+          <div class="field"><label>XP total</label><input type="number" id="pf-xp-total" min="0" value="0" oninput="renderXp(); renderTalentResume()"></div>
+          <div class="field"><label>XP dépensés</label><input type="number" id="pf-xp-depense" readonly></div>
+          <div class="field"><label>XP disponibles</label><input type="number" id="pf-xp-dispo" readonly></div>
+        </div>
+        <div class="check-row"><input type="checkbox" id="pf-xp-creation" onchange="renderXp(); renderTalentTree()"><label for="pf-xp-creation">Mode création (premiers achats gratuits)</label></div>
+        <div class="check-row"><input type="checkbox" id="pf-liens" onchange="renderTalentTree()"><label for="pf-liens">Imposer les liens entre talents (case voisine requise)</label></div>
+        <div id="pf-xp-journal"></div>
+
+        <div class="section-title"><h2>Arbre de talents</h2><div class="rule"></div></div>
+        <div class="field"><label>Arbre affiché</label><select id="pf-arbre-select" onchange="renderTalentTree()"></select></div>
+        <div id="pf-arbre"></div>
+        <div id="pf-arbre-detail" class="panel-box" style="margin-top:8px;"></div>
+
+        <div class="section-title"><h2>Talents acquis</h2><div class="rule"></div></div>
+        <div id="pf-talents-resume"></div>
+      </div>
 
       <div class="section-title"><h2>Armes / attaques</h2><div class="rule"></div></div>
       <div class="dyn-list" id="pf-armes"></div>
@@ -376,6 +396,7 @@
 <script src="assets/js/skills.js"></script>
 <script src="assets/js/data.js"></script>
 <script src="assets/js/render.js"></script>
+<script src="assets/js/talents.js"></script>
 <script src="assets/js/editeur.js"></script>
 </body>
 </html>
