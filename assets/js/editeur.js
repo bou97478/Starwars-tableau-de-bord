@@ -138,10 +138,15 @@ function addCompetenceRow(nom, rang) {
   row.className = "dyn-row";
   const options = SKILLS_LIST.map(s => `<option value="${s.nom}" ${s.nom === nom ? "selected" : ""}>${s.nom} (${CARAC_LABELS[s.carac]})</option>`).join("");
   row.innerHTML = `
-    <select class="cp-skill"><option value="">— compétence —</option>${options}</select>
-    <input type="number" class="cp-rang" min="0" max="6" placeholder="Rang" value="${rang ?? ""}" style="max-width:90px;">
+    <select class="cp-skill" onchange="onSkillRowChange(this)"><option value="">— compétence —</option>${options}</select>
+    <input type="number" class="cp-rang" min="0" max="6" placeholder="Rang" value="${rang ?? ""}" style="max-width:80px;" oninput="refreshSkillCosts()">
+    <label class="cp-career-label" title="Compétence de carrière (rang à 5 XP × rang, sinon +5 XP)"><input type="checkbox" class="cp-career" ${isCareerSkill(nom) ? "checked" : ""} onchange="refreshSkillCosts()">★</label>
+    <button class="btn small" type="button" title="Acheter le rang suivant" onclick="buySkillRank(this)">↑</button>
+    <button class="btn small" type="button" title="Retirer un rang (rembourse si acheté)" onclick="undoSkillRank(this)">↓</button>
+    <span class="cp-cost"></span>
     <button class="btn small danger rm" type="button" onclick="this.parentElement.remove()">✕</button>`;
   c.appendChild(row);
+  refreshSkillCosts();
 }
 
 function addCapaciteRow(nom, description) {
@@ -176,6 +181,7 @@ function togglePersonnageType() {
   const isVaisseau = type === "vaisseau";
 
   document.getElementById("pf-block-carac").style.display = isVaisseau ? "none" : "";
+  document.getElementById("pf-block-progression").style.display = isVaisseau ? "none" : "";
   document.getElementById("pf-block-sbires").style.display = isSbires ? "" : "none";
   document.getElementById("pf-block-vaisseau").style.display = isVaisseau ? "" : "none";
   document.getElementById("pf-competences-sbires-note").style.display = isSbires ? "" : "none";
@@ -217,8 +223,15 @@ function openPersonnageForm(id) {
   document.getElementById("pf-motivation").value = p ? p.motivation || "" : "";
   document.getElementById("pf-historique").value = p ? p.historique || "" : "";
   document.getElementById("pf-obligation").value = p ? p.obligation || "" : "";
-  document.getElementById("pf-carriere").value = p ? p.carriere || "" : "";
-  document.getElementById("pf-specialisation").value = p ? p.specialisation || "" : "";
+  // Progression : talents, spécialisations supplémentaires, journal d'XP
+  pfTalents = p && p.talents ? JSON.parse(JSON.stringify(p.talents)) : [];
+  pfSpecsSup = p && p.specs_supplementaires ? JSON.parse(JSON.stringify(p.specs_supplementaires)) : [];
+  pfJournal = p && p.xp && p.xp.journal ? JSON.parse(JSON.stringify(p.xp.journal)) : [];
+  pfCareerStored = p && Array.isArray(p.competences_carriere) ? new Set(p.competences_carriere.map(normKey)) : null;
+  document.getElementById("pf-xp-total").value = p && p.xp ? (p.xp.total || 0) : 0;
+  document.getElementById("pf-xp-creation").checked = !p;   // nouveau personnage = mode création
+  document.getElementById("pf-liens").checked = false;
+  setCarriereSpec(p ? p.carriere : "", p ? p.specialisation : "");
 
   const c = (p && p.caracteristiques) || {};
   document.getElementById("pf-vig").value = c.vig ?? "";
@@ -272,6 +285,8 @@ function openPersonnageForm(id) {
   }
 
   togglePersonnageType();
+  renderArbreSelect(true);
+  refreshProgression();
   openForm("form-personnage");
 }
 
@@ -304,9 +319,11 @@ function savePersonnage() {
     : null;
 
   const competences = {};
+  const competences_carriere = [];
   document.querySelectorAll("#pf-competences .dyn-row").forEach(row => {
     const skill = row.querySelector(".cp-skill").value;
     const rang = +row.querySelector(".cp-rang").value;
+    if (skill && row.querySelector(".cp-career").checked) competences_carriere.push(skill);
     if (skill && rang > 0) competences[skill] = rang;
   });
 
@@ -343,8 +360,8 @@ function savePersonnage() {
     motivation: document.getElementById("pf-motivation").value.trim(),
     historique: document.getElementById("pf-historique").value.trim(),
     obligation: document.getElementById("pf-obligation").value.trim(),
-    carriere: document.getElementById("pf-carriere").value.trim(),
-    specialisation: document.getElementById("pf-specialisation").value.trim(),
+    carriere: getCarriereTexte(),
+    specialisation: getSpecTexte(),
     caracteristiques, competences, capacites_speciales, armes,
     armure: selectedArmure(),
     enc: numOrNull(document.getElementById("pf-enc").value),
@@ -369,7 +386,11 @@ function savePersonnage() {
     prixTxt: type === "vaisseau" ? document.getElementById("pf-prix-txt").value.trim() : "",
     rareteTxt: type === "vaisseau" ? document.getElementById("pf-rarete-txt").value.trim() : "",
     pointsCustomisation: type === "vaisseau" ? document.getElementById("pf-points-customisation").value.trim() : "",
-    portrait: document.getElementById("pf-portrait-data").value || ""
+    portrait: document.getElementById("pf-portrait-data").value || "",
+    talents: pfTalents.map(t => ({ ...t })),
+    specs_supplementaires: pfSpecsSup.map(s => ({ ...s })),
+    xp: { total: +document.getElementById("pf-xp-total").value || 0, journal: pfJournal.map(e => ({ ...e })) },
+    competences_carriere
   };
 
   const idx = DATA.personnages.findIndex(p => p.id === id);
@@ -487,6 +508,308 @@ function handleScannedPersonnage(rawText) {
   if (idx >= 0) { DATA.personnages[idx] = p; toast(`Fiche « ${p.nom} » mise à jour`); }
   else { DATA.personnages.push(p); toast(`Fiche « ${p.nom} » ajoutée`); }
   persist();
+}
+
+// ============================================================
+// LIEUX
+// ============================================================
+// ============================================================
+// CARRIÈRE / SPÉCIALISATION / ARBRES DE TALENTS / XP
+// ============================================================
+let pfTalents = [];        // [{cle, carriere, spec, r, c, n, d}]
+let pfSpecsSup = [];       // spécialisations supplémentaires achetées [{carriere, spec, cout}]
+let pfJournal = [];        // dépenses d'XP [{ref, type, label, cout}]
+let pfCareerStored = null; // Set (normalisé) des compétences de carrière déjà enregistrées
+
+function pfEl(id) { return document.getElementById(id); }
+function attr(s) { return escapeHtml(s).replace(/"/g, "&quot;"); }
+
+// ---------- Menus Carrière / Spécialisation ----------
+function fillCarriereSelect() {
+  pfEl("pf-carriere").innerHTML = `<option value="">— choisir —</option>` +
+    Object.keys(TALENT_TREES).map(c => `<option value="${attr(c)}">${escapeHtml(c)}</option>`).join("") +
+    `<option value="__autre__">Autre (saisie libre)…</option>`;
+}
+function fillSpecSelect(car) {
+  const s = pfEl("pf-specialisation");
+  if (car && TALENT_TREES[car]) {
+    s.innerHTML = `<option value="">— choisir —</option>` +
+      Object.keys(TALENT_TREES[car]).map(sp => `<option value="${attr(sp)}">${escapeHtml(sp)}</option>`).join("") +
+      `<option value="__autre__">Autre (saisie libre)…</option>`;
+  } else {
+    s.innerHTML = `<option value="">— choisir une carrière —</option><option value="__autre__">Autre (saisie libre)…</option>`;
+  }
+}
+function toggleLibre() {
+  pfEl("pf-carriere-libre").style.display = pfEl("pf-carriere").value === "__autre__" ? "" : "none";
+  pfEl("pf-specialisation-libre").style.display = pfEl("pf-specialisation").value === "__autre__" ? "" : "none";
+}
+function setCarriereSpec(carTxt, specTxt) {
+  fillCarriereSelect();
+  const cs = pfEl("pf-carriere"), cl = pfEl("pf-carriere-libre"), ss = pfEl("pf-specialisation"), sl = pfEl("pf-specialisation-libre");
+  const ck = findCarriere(carTxt);
+  cl.value = ""; sl.value = "";
+  if (ck) {
+    cs.value = ck; fillSpecSelect(ck);
+    const sk = findSpecialisation(ck, specTxt);
+    if (sk) ss.value = sk;
+    else if ((specTxt || "").trim()) { ss.value = "__autre__"; sl.value = specTxt; }
+    else ss.value = "";
+  } else if ((carTxt || "").trim()) {
+    cs.value = "__autre__"; cl.value = carTxt; fillSpecSelect(null);
+    ss.value = (specTxt || "").trim() ? "__autre__" : ""; sl.value = specTxt || "";
+  } else {
+    cs.value = ""; fillSpecSelect(null); ss.value = "";
+  }
+  toggleLibre();
+}
+function getCarriereTexte() { const v = pfEl("pf-carriere").value; return v === "__autre__" ? pfEl("pf-carriere-libre").value.trim() : v; }
+function getSpecTexte() { const v = pfEl("pf-specialisation").value; return v === "__autre__" ? pfEl("pf-specialisation-libre").value.trim() : v; }
+function getPrimary() {
+  const c = pfEl("pf-carriere").value, s = pfEl("pf-specialisation").value;
+  return (TALENT_TREES[c] && TALENT_TREES[c][s]) ? { carriere: c, spec: s } : null;
+}
+function setPrimarySelects(car, spec) {
+  pfEl("pf-carriere").value = car; fillSpecSelect(car); pfEl("pf-specialisation").value = spec;
+  toggleLibre(); refreshCareerSkills();
+}
+function onCarriereChange() { fillSpecSelect(pfEl("pf-carriere").value); toggleLibre(); afterPrimaryChange(); }
+function onSpecialisationChange() { toggleLibre(); afterPrimaryChange(); }
+function afterPrimaryChange() { refreshCareerSkills(); renderArbreSelect(true); renderTalentTree(); }
+
+// ---------- Spécialisations acquises ----------
+function specsAcquises() {
+  const set = new Set(); const prim = getPrimary();
+  if (prim) set.add(prim.carriere + "|" + prim.spec);
+  pfSpecsSup.forEach(s => set.add(s.carriere + "|" + s.spec));
+  pfTalents.forEach(t => set.add(t.carriere + "|" + t.spec));
+  return set;
+}
+function carriereDeReference() {
+  const prim = getPrimary(); if (prim) return prim.carriere;
+  const c = pfEl("pf-carriere").value; return TALENT_TREES[c] ? c : null;
+}
+function coutNouvelleSpec(car) {
+  const n = specsAcquises().size;
+  if (n === 0) return 0;
+  const ref = carriereDeReference();
+  return xpSpecialisationCout(n + 1, ref ? car !== ref : false);
+}
+
+// ---------- Arbre de talents ----------
+function renderArbreSelect(forcePrimary) {
+  const s = pfEl("pf-arbre-select");
+  const cur = forcePrimary ? "" : s.value;
+  const acq = specsAcquises();
+  let html = `<option value="">— choisir un arbre —</option>`;
+  Object.keys(TALENT_TREES).forEach(car => {
+    html += `<optgroup label="${attr(car)}">` + Object.keys(TALENT_TREES[car]).map(sp => {
+      const k = car + "|" + sp;
+      return `<option value="${attr(k)}">${acq.has(k) ? "✓ " : ""}${escapeHtml(sp)}</option>`;
+    }).join("") + `</optgroup>`;
+  });
+  s.innerHTML = html;
+  let want = cur;
+  if (!want) { const prim = getPrimary(); if (prim) want = prim.carriere + "|" + prim.spec; }
+  s.value = want || "";
+  if (s.value !== (want || "")) s.value = "";
+  renderTalentTree();
+}
+
+function talentAccessible(car, spec, r, c) {
+  if (r === 5) return true;
+  return [[r - 5, c], [r + 5, c], [r, c - 1], [r, c + 1]].some(([rr, cc]) => pfTalents.some(t => t.cle === talentCle(car, spec, rr, cc)));
+}
+
+function renderTalentTree() {
+  const box = pfEl("pf-arbre");
+  const key = pfEl("pf-arbre-select").value;
+  if (!key) { box.innerHTML = `<p class="section-note">Choisissez une carrière et une spécialisation ci-dessus (ou un arbre dans la liste) pour afficher ses talents.</p>`; return; }
+  const [car, spec] = key.split("|");
+  const tree = TALENT_TREES[car] && TALENT_TREES[car][spec];
+  if (!tree) { box.innerHTML = ""; return; }
+  const acq = specsAcquises().has(key);
+  const liens = pfEl("pf-liens").checked;
+  const rangs = {};
+  pfTalents.forEach(t => { const k = normKey(t.n); rangs[k] = (rangs[k] || 0) + 1; });
+  const statut = acq ? "Spécialisation acquise" : `Non acquise — ${pfEl("pf-xp-creation").checked ? "gratuite en mode création" : coutNouvelleSpec(car) + " XP"}`;
+  let html = `<div class="tree-head"><strong>${escapeHtml(car)} — ${escapeHtml(spec)}</strong>
+    <span class="badge ${acq ? "ok" : "avarie"}">${escapeHtml(statut)}</span><span class="tree-src">${escapeHtml(tree.src)}</span></div>`;
+  if (tree.bonus.length) html += `<p class="section-note">Compétences de spécialisation : ${escapeHtml(tree.bonus.join(", "))}</p>`;
+  html += `<div class="tree-grid">`;
+  [5, 10, 15, 20, 25].forEach(r => {
+    for (let c = 0; c < 4; c++) {
+      const cell = tree.cells.find(x => x.r === r && x.c === c);
+      if (!cell) { html += `<div></div>`; continue; }
+      const cle = talentCle(car, spec, r, c);
+      const owned = pfTalents.some(t => t.cle === cle);
+      const locked = liens && !owned && !talentAccessible(car, spec, r, c);
+      html += `<button type="button" class="tcell${owned ? " owned" : ""}${locked ? " locked" : ""}" data-r="${r}" data-c="${c}" title="${attr(cell.d)}">
+        <span class="t-cost"><span class="t-check">${owned ? "☑" : "☐"}</span>${r} XP</span><span class="t-name">${escapeHtml(cell.n)}</span>
+        ${owned ? `<span class="t-rank">×${rangs[normKey(cell.n)]}</span>` : ""}</button>`;
+    }
+  });
+  html += `</div>`;
+  box.innerHTML = html;
+  box.querySelectorAll(".tcell").forEach(b => {
+    const r = +b.dataset.r, c = +b.dataset.c;
+    b.addEventListener("click", () => { showTalentDetail(car, spec, r, c); toggleTalent(car, spec, r, c); });
+    b.addEventListener("mouseenter", () => showTalentDetail(car, spec, r, c));
+  });
+}
+
+function showTalentDetail(car, spec, r, c) {
+  const cell = TALENT_TREES[car][spec].cells.find(x => x.r === r && x.c === c);
+  if (!cell) return;
+  pfEl("pf-arbre-detail").innerHTML = `<strong>${escapeHtml(cell.n)}</strong> <span class="mono" style="color:var(--amber)">— ${r} XP</span><br>${escapeHtml(cell.d)}`;
+}
+
+function toggleTalent(car, spec, r, c) {
+  const cell = TALENT_TREES[car][spec].cells.find(x => x.r === r && x.c === c);
+  if (!cell) return;
+  const cle = talentCle(car, spec, r, c);
+  const idx = pfTalents.findIndex(t => t.cle === cle);
+
+  if (idx >= 0) {                                   // retrait / remboursement
+    const j = pfJournal.findIndex(e => e.ref === cle);
+    if (!confirm(`Retirer « ${cell.n} » ?` + (j >= 0 ? `\n${pfJournal[j].cout} XP seront remboursés.` : ""))) return;
+    pfTalents.splice(idx, 1);
+    if (j >= 0) pfJournal.splice(j, 1);
+  } else {                                          // achat
+    if (pfEl("pf-liens").checked && !talentAccessible(car, spec, r, c)) { toast("Case non accessible : achetez d'abord une case voisine"); return; }
+    const crea = pfEl("pf-xp-creation").checked;
+    const specKey = car + "|" + spec;
+    if (!specsAcquises().has(specKey)) {
+      if (specsAcquises().size === 0 && pfEl("pf-carriere").value !== "__autre__") {
+        setPrimarySelects(car, spec);               // premier arbre choisi = spécialisation principale
+      } else {
+        const cout = crea ? 0 : coutNouvelleSpec(car);
+        if (!confirm(`« ${spec} » n'est pas encore l'une de ses spécialisations.\nL'acquérir pour ${cout} XP ?`)) return;
+        pfSpecsSup.push({ carriere: car, spec, cout });
+        if (cout > 0) pfJournal.push({ ref: "spec:" + specKey, type: "spécialisation", label: `Spécialisation : ${spec}`, cout });
+      }
+    }
+    const cout = crea ? 0 : r;
+    if (cout > 0 && cout > xpDispo() && !confirm(`XP insuffisants (disponible : ${xpDispo()}). Acheter quand même ?`)) return;
+    pfTalents.push({ cle, carriere: car, spec, r, c, n: cell.n, d: cell.d });
+    if (cout > 0) pfJournal.push({ ref: cle, type: "talent", label: `${cell.n} (${spec}, ligne ${r})`, cout });
+  }
+  renderArbreSelect(false);
+  refreshProgression();
+}
+
+function renderTalentResume() {
+  const box = pfEl("pf-talents-resume");
+  if (!pfTalents.length) { box.innerHTML = `<p class="section-note">Aucun talent pour l'instant.</p>`; return; }
+  const g = {};
+  pfTalents.forEach(t => { const k = normKey(t.n); (g[k] = g[k] || { n: t.n, d: t.d, rang: 0 }).rang++; });
+  box.innerHTML = Object.values(g).sort((a, b) => a.n.localeCompare(b.n, "fr")).map(x =>
+    `<p><strong>${escapeHtml(x.n)}${x.rang > 1 ? " ×" + x.rang : ""}</strong> — <span style="color:var(--ink-dim)">${escapeHtml(x.d)}</span></p>`).join("");
+}
+
+// ---------- XP ----------
+function xpDepense() { return pfJournal.reduce((s, e) => s + (+e.cout || 0), 0); }
+function xpDispo() { return (+pfEl("pf-xp-total").value || 0) - xpDepense(); }
+
+function renderXp() {
+  pfEl("pf-xp-depense").value = xpDepense();
+  const d = xpDispo();
+  const f = pfEl("pf-xp-dispo");
+  f.value = d; f.style.color = d < 0 ? "var(--red)" : "";
+  pfEl("pf-xp-journal").innerHTML = pfJournal.length
+    ? pfJournal.map((e, i) => `<div class="xp-line"><span class="xp-cout">${e.cout} XP</span>
+        <span class="xp-type">${escapeHtml(e.type)}</span><span class="xp-label">${escapeHtml(e.label)}</span>
+        <button class="btn small danger" type="button" title="Annuler cet achat" onclick="undoJournal(${i})">✕</button></div>`).join("")
+    : `<p class="section-note">Aucune dépense enregistrée.</p>`;
+}
+
+function refreshProgression() {
+  renderXp(); renderTalentResume(); renderTalentTree(); refreshSkillCosts();
+}
+
+function undoJournal(i) {
+  const e = pfJournal[i]; if (!e) return;
+  if (e.type === "talent") {
+    pfTalents = pfTalents.filter(t => t.cle !== e.ref);
+  } else if (e.type === "spécialisation") {
+    const key = e.ref.replace(/^spec:/, "");
+    const nb = pfTalents.filter(t => t.carriere + "|" + t.spec === key).length;
+    if (!confirm(`Annuler l'achat de cette spécialisation ?` + (nb ? `\nSes ${nb} talent(s) seront aussi retirés et remboursés.` : ""))) return;
+    pfSpecsSup = pfSpecsSup.filter(s => s.carriere + "|" + s.spec !== key);
+    const cles = new Set(pfTalents.filter(t => t.carriere + "|" + t.spec === key).map(t => t.cle));
+    pfTalents = pfTalents.filter(t => !cles.has(t.cle));
+    pfJournal = pfJournal.filter(x => !cles.has(x.ref));
+    i = pfJournal.findIndex(x => x === e);
+  } else if (e.type === "compétence") {
+    const m = e.ref.match(/^skill:(.+):(\d+)$/);
+    if (m) document.querySelectorAll("#pf-competences .dyn-row").forEach(row => {
+      if (row.querySelector(".cp-skill").value === m[1] && +row.querySelector(".cp-rang").value === +m[2])
+        row.querySelector(".cp-rang").value = +m[2] - 1;
+    });
+  }
+  if (i >= 0) pfJournal.splice(i, 1);
+  renderArbreSelect(false);
+  refreshProgression();
+}
+
+// ---------- Compétences : étoile « carrière » et achat de rangs ----------
+function knownCareerSet() {
+  const set = new Set(); const prim = getPrimary();
+  const car = prim ? prim.carriere : pfEl("pf-carriere").value;
+  (CARRIERE_COMPETENCES[car] || []).forEach(x => set.add(normKey(x)));
+  if (prim) competencesCarriereConnues(prim.carriere, prim.spec).forEach(x => set.add(normKey(x)));
+  pfSpecsSup.forEach(s => { const t = TALENT_TREES[s.carriere] && TALENT_TREES[s.carriere][s.spec]; if (t) t.bonus.forEach(x => set.add(normKey(x))); });
+  return set;
+}
+function isCareerSkill(nom) {
+  const n = normKey(nom); if (!n) return false;
+  return knownCareerSet().has(n) || !!(pfCareerStored && pfCareerStored.has(n));
+}
+function refreshCareerSkills() {
+  const known = knownCareerSet();
+  document.querySelectorAll("#pf-competences .dyn-row").forEach(row => {
+    if (known.has(normKey(row.querySelector(".cp-skill").value))) row.querySelector(".cp-career").checked = true;
+  });
+  refreshSkillCosts();
+}
+function onSkillRowChange(sel) {
+  const row = sel.closest(".dyn-row");
+  if (isCareerSkill(sel.value)) row.querySelector(".cp-career").checked = true;
+  refreshSkillCosts();
+}
+function refreshSkillCosts() {
+  document.querySelectorAll("#pf-competences .dyn-row").forEach(row => {
+    const sk = row.querySelector(".cp-skill").value;
+    const rang = +row.querySelector(".cp-rang").value || 0;
+    const out = row.querySelector(".cp-cost");
+    if (!sk) { out.textContent = ""; return; }
+    out.textContent = rang >= 5 ? "max" : `→ ${rang + 1} : ${xpCompetenceCout(rang + 1, row.querySelector(".cp-career").checked)} XP`;
+  });
+}
+function buySkillRank(btn) {
+  const row = btn.closest(".dyn-row");
+  const sk = row.querySelector(".cp-skill").value;
+  if (!sk) { toast("Choisissez d'abord une compétence"); return; }
+  const rang = +row.querySelector(".cp-rang").value || 0;
+  if (rang >= 5) { toast("Rang maximum atteint (5)"); return; }
+  const nr = rang + 1, carr = row.querySelector(".cp-career").checked;
+  if (!pfEl("pf-xp-creation").checked) {
+    const cout = xpCompetenceCout(nr, carr);
+    if (cout > xpDispo() && !confirm(`XP insuffisants (disponible : ${xpDispo()}). Acheter quand même ?`)) return;
+    pfJournal.push({ ref: `skill:${sk}:${nr}`, type: "compétence", label: `${sk} rang ${nr}${carr ? "" : " (hors carrière)"}`, cout });
+  }
+  row.querySelector(".cp-rang").value = nr;
+  refreshProgression();
+}
+function undoSkillRank(btn) {
+  const row = btn.closest(".dyn-row");
+  const sk = row.querySelector(".cp-skill").value;
+  const rang = +row.querySelector(".cp-rang").value || 0;
+  if (!sk || rang <= 0) return;
+  const j = pfJournal.findIndex(e => e.ref === `skill:${sk}:${rang}`);
+  if (j >= 0) pfJournal.splice(j, 1);
+  row.querySelector(".cp-rang").value = rang - 1;
+  refreshProgression();
 }
 
 // ============================================================
@@ -864,6 +1187,12 @@ async function initEditeur() {
   DATA = await loadData();
   CATALOGUE = await loadCatalogue();
   refreshAll();
+  // Raccourci depuis une fiche : editeur.html?edit=<id> ouvre directement le formulaire
+  const editId = qParam("edit");
+  if (editId && DATA.personnages.some(p => p.id === editId)) {
+    document.querySelector('.tab-btn[data-tab="personnages"]').click();
+    openPersonnageForm(editId);
+  }
 }
 initEditeur();
 
@@ -880,6 +1209,7 @@ function catalogueItems(type) {
 function populateCatalogue() {
   const armeSel = document.getElementById("pf-cat-arme");
   const armureSel = document.getElementById("pf-cat-armure");
+  if (!armeSel || !armureSel) return;
   if (!CATALOGUE) {
     const msg = `<option value="">— catalogue non importé (onglet Sauvegarde) —</option>`;
     armeSel.innerHTML = msg;
