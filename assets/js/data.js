@@ -427,3 +427,32 @@ function slugify(str) {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/(^-|-$)/g, "") || uid("id");
 }
+
+// ============================================================
+// CATALOGUE ARMES & ARMURES — stocké à part du dossier (clé IndexedDB dédiée),
+// donc un import de catalogue ne touche jamais aux personnages.
+// ============================================================
+const CATALOGUE_KEY = "catalogue_equipement_v1";
+
+async function loadCatalogue() {
+  try {
+    const c = await idbGet(CATALOGUE_KEY);
+    return c && Array.isArray(c.items) ? c : null;
+  } catch (e) { console.error("Lecture catalogue impossible", e); return null; }
+}
+
+function importCatalogueFromFile(file, callback) {
+  const reader = new FileReader();
+  reader.onload = async function (e) {
+    try {
+      const incoming = JSON.parse(e.target.result);
+      if (!incoming || !Array.isArray(incoming.items)) throw new Error("Format de catalogue invalide");
+      await idbSet(CATALOGUE_KEY, incoming);
+      if (callback) callback(true, incoming.items.length);
+    } catch (err) {
+      console.error("Catalogue invalide", err);
+      if (callback) callback(false, 0);
+    }
+  };
+  reader.readAsText(file);
+}

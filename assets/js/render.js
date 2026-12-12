@@ -193,7 +193,6 @@ function renderCharacterSheet(container, p) {
       <div class="eyebrow">Dossier personnage${isSbires ? " — groupe de sbires" : isVaisseau ? " — vaisseau" : ""}</div>
       <h1>${escapeHtml(p.nom)}</h1>
       <p class="lead">${escapeHtml(roleLine)}</p>
-      <a class="btn small edit-shortcut" href="${ROOT}editeur.html?edit=${encodeURIComponent(p.id)}">✎ Éditer cette fiche</a>
     </div>
 
     <div class="sheet">
@@ -250,12 +249,16 @@ function renderCharacterSheet(container, p) {
         <div class="section-title"><h2>${isVaisseau ? "Blindage / Écrans / Coque / Stress mécanique" : "Encaissement / Défense / " + (isSbires ? "Points de blessure par sbire" : "Points de blessure / Stress")}</h2><div class="rule"></div></div>
         ${encDefSante}
 
+        ${p.armure ? `<div class="panel-box">
+          <h4>Armure</h4>
+          <p><strong>${escapeHtml(p.armure.nom)}</strong> — Défense ${p.armure.defense ?? 0} · Encaissement ${p.armure.encaissement ?? 0}</p>
+          ${p.armure.particularites ? `<p style="color:var(--ink-dim); font-style:italic;">${escapeHtml(p.armure.particularites)}</p>` : ""}
+        </div>` : ""}
+
         <div class="panel-box">
           <h4>Capacités spéciales</h4>
           ${capacites}
         </div>
-
-        ${talentsPanelHtml(p)}
 
         <div class="panel-box">
           <h4>Armes / attaques</h4>
@@ -264,26 +267,6 @@ function renderCharacterSheet(container, p) {
       </div>
     </div>
   `;
-}
-
-// ---------- Talents + XP (fiche personnage) ----------
-function talentsPanelHtml(p) {
-  const ts = p.talents || [];
-  const xp = p.xp || null;
-  if (!ts.length && !(xp && xp.total)) return "";
-  const g = {};
-  ts.forEach(t => { const k = (t.n || "").toLowerCase(); (g[k] = g[k] || { n: t.n, d: t.d, rang: 0 }).rang++; });
-  const lignes = Object.values(g).sort((a, b) => a.n.localeCompare(b.n, "fr")).map(x =>
-    `<p><strong>${escapeHtml(x.n)}${x.rang > 1 ? " ×" + x.rang : ""} :</strong> ${escapeHtml(x.d)}</p>`).join("");
-  let xpHtml = "";
-  if (xp && xp.total) {
-    const dep = (xp.journal || []).reduce((s, e) => s + (+e.cout || 0), 0);
-    xpHtml = `<div class="id-block" style="margin-top:12px;">
-      <div class="id-row"><span class="k">XP gagné</span><span class="v">${xp.total}</span></div>
-      <div class="id-row"><span class="k">XP dépensé</span><span class="v">${dep}</span></div>
-      <div class="id-row"><span class="k">XP disponible</span><span class="v">${xp.total - dep}</span></div></div>`;
-  }
-  return `<div class="panel-box"><h4>Talents</h4>${lignes || `<p style="color:var(--ink-dim)">Aucun talent.</p>`}${xpHtml}</div>`;
 }
 
 function setBreadcrumb(container, items) {
