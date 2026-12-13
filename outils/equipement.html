@@ -66,6 +66,8 @@
   <div class="toolbar">
     <button class="btn" onclick="eqExportOverrides()">💾 Exporter mes valeurs (Encombrement / HP)</button>
     <button class="btn" onclick="document.getElementById('eq-import-file').click()">📥 Importer</button>
+    <button class="btn" onclick="document.getElementById('eq-complement-file').click()">➕ Importer un complément (armes)</button>
+    <input type="file" id="eq-complement-file" accept="application/json" style="display:none;">
     <input type="file" id="eq-import-file" accept="application/json" style="display:none;">
     <button class="btn danger" onclick="eqResetOverrides()">Réinitialiser mes valeurs</button>
   </div>
