@@ -103,18 +103,33 @@ function toast(msg) {
 const EQUIP_COMPLEMENT_KEY = "minos_equip_complement_v1";
 
 function eqAddComplementItems(items) {
-  const added = [];
+  // Ajoute ou met à jour des objets de complément. Un objet de la base d'origine
+  // (EQUIPEMENT_DATA d'origine) n'est jamais modifié ni remplacé.
+  const stored = eqStoredComplementIds();
+  const added = [], updated = [];
   let skipped = 0;
   items.forEach(it => {
-    if (!it || !it.id || EQUIPEMENT_DATA.some(x => x.id === it.id)) { skipped++; return; }
-    EQUIPEMENT_DATA.push(it);
-    added.push(it);
+    if (!it || !it.id) { skipped++; return; }
+    const idx = EQUIPEMENT_DATA.findIndex(x => x.id === it.id);
+    if (idx >= 0) {
+      if (!stored.has(it.id)) { skipped++; return; } // base d'origine : intouchable
+      EQUIPEMENT_DATA[idx] = it;
+      updated.push(it);
+    } else {
+      EQUIPEMENT_DATA.push(it);
+      added.push(it);
+    }
     (it.categories || []).forEach(c => { if (!EQUIPEMENT_CATEGORIES.includes(c)) EQUIPEMENT_CATEGORIES.push(c); });
     (it.publics || []).forEach(p => { if (!EQUIPEMENT_PUBLICS.includes(p)) EQUIPEMENT_PUBLICS.push(p); });
   });
   EQUIPEMENT_CATEGORIES.sort((a, b) => a.localeCompare(b, "fr"));
   EQUIPEMENT_PUBLICS.sort((a, b) => a.localeCompare(b, "fr"));
-  return { added, skipped };
+  return { added, updated, skipped };
+}
+
+function eqStoredComplementIds() {
+  try { return new Set((JSON.parse(localStorage.getItem(EQUIP_COMPLEMENT_KEY)) || []).map(x => x.id)); }
+  catch (e) { return new Set(); }
 }
 
 function eqLoadComplement() {
@@ -133,15 +148,31 @@ function eqImportComplement(file) {
     if (!incoming) { toast("Format non reconnu (attendu : une liste d'objets)"); return; }
     let stored = [];
     try { stored = JSON.parse(localStorage.getItem(EQUIP_COMPLEMENT_KEY)) || []; } catch (err) { stored = []; }
-    const { added, skipped } = eqAddComplementItems(incoming);
+    const { added, updated, skipped } = eqAddComplementItems(incoming);
+    // Encombrement et points de modification fournis par le fichier : reportés dans les
+    // valeurs dédiées (eqOverrides) si le fichier les précise.
+    let fromFile = 0;
+    incoming.forEach(it => {
+      if (!it || !it.id) return;
+      const patch = {};
+      if (it.encombrement != null && it.encombrement !== "") patch.enc = String(it.encombrement);
+      if (it.pointsModification != null && it.pointsModification !== "") patch.hp = String(it.pointsModification);
+      if (Object.keys(patch).length) {
+        eqOverrides[it.id] = Object.assign({}, eqOverrides[it.id] || {}, patch);
+        fromFile++;
+      }
+    });
+    if (fromFile) eqSaveOverrides();
+    const changedIds = new Set(added.concat(updated).map(x => x.id));
+    const kept = stored.filter(x => !changedIds.has(x.id));
     try {
-      localStorage.setItem(EQUIP_COMPLEMENT_KEY, JSON.stringify(stored.concat(added)));
+      localStorage.setItem(EQUIP_COMPLEMENT_KEY, JSON.stringify(kept.concat(added, updated)));
     } catch (err) {
       toast("Échec de la sauvegarde (stockage plein ?)");
     }
     eqRefreshFilters();
     eqRender();
-    toast(`Complément : ${added.length} ajouté(s), ${skipped} déjà présent(s)`);
+    toast(`Complément : ${added.length} ajouté(s), ${updated.length} mis à jour, ${skipped} ignoré(s)`, 4000);
   };
   reader.readAsText(file);
 }
