@@ -97,23 +97,82 @@ function toast(msg) {
   window._eqToastTimer = setTimeout(() => t.classList.remove("show"), 1600);
 }
 
+// ---------------- Compléments (import additif, ex. armes) ----------------
+// Ces objets sont stockés à part (localStorage) : ils s'ajoutent à la base figée
+// sans jamais la remplacer. Un id déjà présent est ignoré.
+const EQUIP_COMPLEMENT_KEY = "minos_equip_complement_v1";
+
+function eqAddComplementItems(items) {
+  const added = [];
+  let skipped = 0;
+  items.forEach(it => {
+    if (!it || !it.id || EQUIPEMENT_DATA.some(x => x.id === it.id)) { skipped++; return; }
+    EQUIPEMENT_DATA.push(it);
+    added.push(it);
+    (it.categories || []).forEach(c => { if (!EQUIPEMENT_CATEGORIES.includes(c)) EQUIPEMENT_CATEGORIES.push(c); });
+    (it.publics || []).forEach(p => { if (!EQUIPEMENT_PUBLICS.includes(p)) EQUIPEMENT_PUBLICS.push(p); });
+  });
+  EQUIPEMENT_CATEGORIES.sort((a, b) => a.localeCompare(b, "fr"));
+  EQUIPEMENT_PUBLICS.sort((a, b) => a.localeCompare(b, "fr"));
+  return { added, skipped };
+}
+
+function eqLoadComplement() {
+  let stored = [];
+  try { stored = JSON.parse(localStorage.getItem(EQUIP_COMPLEMENT_KEY)) || []; } catch (e) { stored = []; }
+  eqAddComplementItems(stored);
+  return stored.length;
+}
+
+function eqImportComplement(file) {
+  const reader = new FileReader();
+  reader.onload = function (e) {
+    let json;
+    try { json = JSON.parse(e.target.result); } catch (err) { toast("Fichier JSON invalide"); return; }
+    const incoming = Array.isArray(json) ? json : (json && Array.isArray(json.items) ? json.items : null);
+    if (!incoming) { toast("Format non reconnu (attendu : une liste d'objets)"); return; }
+    let stored = [];
+    try { stored = JSON.parse(localStorage.getItem(EQUIP_COMPLEMENT_KEY)) || []; } catch (err) { stored = []; }
+    const { added, skipped } = eqAddComplementItems(incoming);
+    try {
+      localStorage.setItem(EQUIP_COMPLEMENT_KEY, JSON.stringify(stored.concat(added)));
+    } catch (err) {
+      toast("Échec de la sauvegarde (stockage plein ?)");
+    }
+    eqRefreshFilters();
+    eqRender();
+    toast(`Complément : ${added.length} ajouté(s), ${skipped} déjà présent(s)`);
+  };
+  reader.readAsText(file);
+}
+
+function eqRefreshFilters() {
+  const selCat = document.getElementById("eq-categorie");
+  const selPub = document.getElementById("eq-public");
+  const curC = selCat.value, curP = selPub.value;
+  selCat.innerHTML = `<option value="">Toutes</option>` + EQUIPEMENT_CATEGORIES.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+  selPub.innerHTML = `<option value="">Tous</option>` + EQUIPEMENT_PUBLICS.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("");
+  selCat.value = curC; selPub.value = curP;
+}
+
 function eqInit() {
   eqLoadOverrides();
+  eqLoadComplement();
 
   const selCat = document.getElementById("eq-categorie");
-  EQUIPEMENT_CATEGORIES.forEach(c => {
-    selCat.innerHTML += `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`;
-  });
-
   const selPub = document.getElementById("eq-public");
-  EQUIPEMENT_PUBLICS.forEach(p => {
-    selPub.innerHTML += `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`;
-  });
+  eqRefreshFilters();
 
   document.getElementById("eq-search").addEventListener("input", eqRender);
   selCat.addEventListener("change", eqRender);
   selPub.addEventListener("change", eqRender);
   document.getElementById("eq-tri").addEventListener("change", eqRender);
+
+  document.getElementById("eq-complement-file").addEventListener("change", function (e) {
+    const file = e.target.files[0];
+    if (file) eqImportComplement(file);
+    e.target.value = "";
+  });
 
   document.getElementById("eq-import-file").addEventListener("change", function (e) {
     const file = e.target.files[0];
