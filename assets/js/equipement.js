@@ -322,6 +322,7 @@ function eqSelect(id) {
     <p class="section-note" style="margin:-4px 0 14px;">Renseignés à la main depuis la page source ci-dessous — sauvegardés automatiquement dans ce navigateur.</p>
     ${nl2p(it.effet).replace(/<p>/g, '<p class="ed-effet-p" style="font-size:13px; color:var(--ink); line-height:1.6; margin:0 0 12px;">')}
     ${it.publics.length ? `<div class="section-note" style="margin:0 0 14px;"><strong style="color:var(--ink-dim);">Public cible :</strong> ${escapeHtml(it.publics.join(" · "))}</div>` : ""}
+    ${it.source ? `<p class="ed-source" style="font-size:12px; color:var(--ink-dim); margin:0 0 8px;"><strong>Source :</strong> ${escapeHtml(it.source)}</p>` : ""}
     ${it.lien ? `<a class="ed-link" href="${escapeHtml(it.lien)}" target="_blank" rel="noopener">Voir la fiche source ↗</a>` : ""}
   `;
 
