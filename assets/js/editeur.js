@@ -198,7 +198,7 @@ function togglePersonnageType() {
   document.getElementById("pf-stressmax-label").textContent = isVaisseau ? "Stress mécanique max" : "Stress max";
 }
 
-function openPersonnageForm(id) {
+function openPersonnageForm(id, typePrefere) {
   fillSelect(document.getElementById("pf-unite"), DATA.unites, null);
   fillSelect(document.getElementById("pf-lieu"), DATA.lieux, "— aucun —");
   document.getElementById("pf-competences").innerHTML = "";
@@ -210,10 +210,12 @@ function openPersonnageForm(id) {
   preview.classList.remove("show");
 
   const p = id ? DATA.personnages.find(x => x.id === id) : null;
-  document.getElementById("pf-title").textContent = p ? "Modifier : " + p.nom : "Nouveau personnage";
+  document.getElementById("pf-title").textContent = p ? "Modifier : " + p.nom
+    : (typePrefere === "vaisseau" ? "Nouveau véhicule" : "Nouveau personnage");
   document.getElementById("pf-id").value = id || "";
   document.getElementById("pf-nom").value = p ? p.nom : "";
-  document.getElementById("pf-type").value = (p && (p.type === "sbires" || p.type === "vaisseau")) ? p.type : "pj";
+  document.getElementById("pf-type").value = (p && (p.type === "sbires" || p.type === "vaisseau")) ? p.type
+    : (!p && typePrefere === "vaisseau" ? "vaisseau" : "pj");
   document.getElementById("pf-unite").value = p ? p.uniteId || "" : "";
   document.getElementById("pf-lieu").value = p ? p.lieuId || "" : "";
   document.getElementById("pf-race").value = p ? p.race || "" : "";
