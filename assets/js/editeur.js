@@ -183,15 +183,17 @@ function togglePersonnageType() {
   const isVaisseau = type === "vaisseau";
   const isCreature = type === "creature" || type === "creature_sbires";
   const simple = isCreature || isVaisseau; // fiche sans identité humaine ni progression
+  const hideIdentite = simple || isSbires; // un groupe de sbires n'a ni identité, ni progression, ni armure
   const show = (id, visible) => { document.getElementById(id).style.display = visible ? "" : "none"; };
 
-  ["pf-f-sexe","pf-f-age","pf-f-taille","pf-f-motivation","pf-f-obligation","pf-f-carriere","pf-f-spec","pf-f-unite"]
-    .forEach(id => show(id, !simple));
+  ["pf-f-sexe","pf-f-age","pf-f-taille","pf-f-motivation","pf-f-obligation","pf-f-carriere","pf-f-spec"]
+    .forEach(id => show(id, !hideIdentite));
+  show("pf-f-unite", !simple);
   show("pf-f-lieu", !simple);
-  show("pf-block-armure", !simple);
+  show("pf-block-armure", !hideIdentite);
 
   document.getElementById("pf-block-carac").style.display = isVaisseau ? "none" : "";
-  document.getElementById("pf-block-progression").style.display = simple ? "none" : "";
+  document.getElementById("pf-block-progression").style.display = hideIdentite ? "none" : "";
   document.getElementById("pf-block-sbires").style.display = isSbires ? "" : "none";
   document.getElementById("pf-block-vaisseau").style.display = isVaisseau ? "" : "none";
   document.getElementById("pf-competences-sbires-note").style.display = isSbires ? "" : "none";
@@ -419,6 +421,11 @@ function savePersonnage() {
       carriere: "", specialisation: "", uniteId: VEHICULES_UNITE_ID, armure: null });
   }
   obj.estCreature = estCreature;
+  if (type === "sbires") {
+    // Groupe de sbires : pas d'identité humaine, de progression ni d'armure
+    Object.assign(obj, { sexe: "", age: "", taille: "", motivation: "", obligation: "",
+      carriere: "", specialisation: "", armure: null });
+  }
   const idx = DATA.personnages.findIndex(p => p.id === id);
   if (idx >= 0) DATA.personnages[idx] = obj; else DATA.personnages.push(obj);
 
