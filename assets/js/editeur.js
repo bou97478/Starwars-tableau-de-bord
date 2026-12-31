@@ -97,7 +97,9 @@ function renderPersonnagesList() {
   const filterRace = document.getElementById("pl-filter-race").value;
   const filterType = document.getElementById("pl-filter-type").value;
 
-  let liste = DATA.personnages.map((p, idx) => ({ p, idx })); // idx = ordre de création (ordre du tableau)
+  let liste = DATA.personnages
+    .map((p, idx) => ({ p, idx })) // idx = ordre de création (ordre du tableau)
+    .filter(({ p }) => ["pj", "sbires"].includes(p.type || "pj") && !p.estCreature);
 
   if (search) liste = liste.filter(({ p }) => p.nom.toLowerCase().includes(search));
   if (filterUnite) liste = liste.filter(({ p }) => p.uniteId === filterUnite);
@@ -177,18 +179,19 @@ function addArmeRow(nom, competence, degat, critique, attribut) {
 
 function togglePersonnageType() {
   const type = document.getElementById("pf-type").value;
-  const isSbires = type === "sbires";
+  const isSbires = type === "sbires" || type === "creature_sbires";
   const isVaisseau = type === "vaisseau";
-  const isCreature = type === "creature";
+  const isCreature = type === "creature" || type === "creature_sbires";
+  const simple = isCreature || isVaisseau; // fiche sans identité humaine ni progression
   const show = (id, visible) => { document.getElementById(id).style.display = visible ? "" : "none"; };
 
-  // Créature : pas de progression, pas d'identité humaine, pas d'armure ni d'unité choisie
-  ["pf-f-sexe","pf-f-age","pf-f-taille","pf-f-motivation","pf-f-obligation","pf-f-carriere","pf-f-spec","pf-f-unite","pf-f-lieu"]
-    .forEach(id => show(id, !isCreature));
-  show("pf-block-armure", !isCreature && !isVaisseau);
+  ["pf-f-sexe","pf-f-age","pf-f-taille","pf-f-motivation","pf-f-obligation","pf-f-carriere","pf-f-spec","pf-f-unite"]
+    .forEach(id => show(id, !simple));
+  show("pf-f-lieu", !simple);
+  show("pf-block-armure", !simple);
 
   document.getElementById("pf-block-carac").style.display = isVaisseau ? "none" : "";
-  document.getElementById("pf-block-progression").style.display = (isVaisseau || isCreature) ? "none" : "";
+  document.getElementById("pf-block-progression").style.display = simple ? "none" : "";
   document.getElementById("pf-block-sbires").style.display = isSbires ? "" : "none";
   document.getElementById("pf-block-vaisseau").style.display = isVaisseau ? "" : "none";
   document.getElementById("pf-competences-sbires-note").style.display = isSbires ? "" : "none";
@@ -221,8 +224,10 @@ function openPersonnageForm(id, typePrefere) {
     : (typePrefere === "vaisseau" ? "Nouveau véhicule" : typePrefere === "creature" ? "Nouvelle créature" : "Nouveau personnage");
   document.getElementById("pf-id").value = id || "";
   document.getElementById("pf-nom").value = p ? p.nom : "";
-  document.getElementById("pf-type").value = (p && ["sbires","vaisseau","creature"].includes(p.type)) ? p.type
-    : (!p && ["vaisseau","creature"].includes(typePrefere) ? typePrefere : "pj");
+  const typeForm = p && p.estCreature && p.type === "sbires" ? "creature_sbires"
+    : (p && ["sbires","vaisseau","creature"].includes(p.type) ? p.type
+    : (!p && ["vaisseau","creature"].includes(typePrefere) ? typePrefere : "pj"));
+  document.getElementById("pf-type").value = typeForm;
   document.getElementById("pf-unite").value = p ? p.uniteId || "" : "";
   document.getElementById("pf-lieu").value = p ? p.lieuId || "" : "";
   document.getElementById("pf-race").value = p ? p.race || "" : "";
@@ -317,7 +322,9 @@ function savePersonnage() {
   const existingId = document.getElementById("pf-id").value;
   const id = existingId || uniqueId(nom, DATA.personnages.map(p => p.id));
   const typeRaw = document.getElementById("pf-type").value;
-  const type = ["sbires","vaisseau","creature"].includes(typeRaw) ? typeRaw : "pj";
+  const estCreature = typeRaw === "creature" || typeRaw === "creature_sbires";
+  const type = typeRaw === "creature_sbires" ? "sbires"
+    : (["sbires","vaisseau","creature"].includes(typeRaw) ? typeRaw : "pj");
 
   const caracVals = ["vig", "agi", "int", "rus", "vol", "pre"].map(k => document.getElementById("pf-" + k).value);
   const hasCarac = caracVals.some(v => v !== "");
@@ -402,11 +409,16 @@ function savePersonnage() {
     competences_carriere
   };
 
-  if (type === "creature") {
+  if (estCreature) {
     // Une créature n'a ni identité humaine, ni progression, ni armure, ni lieu
     Object.assign(obj, { sexe: "", age: "", taille: "", motivation: "", obligation: "",
       carriere: "", specialisation: "", lieuId: "", uniteId: ADVERSAIRES_UNITE_ID, armure: null });
   }
+  if (type === "vaisseau") {
+    Object.assign(obj, { sexe: "", age: "", taille: "", motivation: "", obligation: "",
+      carriere: "", specialisation: "", uniteId: VEHICULES_UNITE_ID, armure: null });
+  }
+  obj.estCreature = estCreature;
   const idx = DATA.personnages.findIndex(p => p.id === id);
   if (idx >= 0) DATA.personnages[idx] = obj; else DATA.personnages.push(obj);
 
@@ -1192,6 +1204,7 @@ async function doRemoveByPrefix() {
 function refreshAll() {
   renderPersonnagesList();
   renderCreaturesList();
+  renderVehiculesList();
   renderLieuxList();
   renderUnitesList();
   renderZonesList();
@@ -1299,15 +1312,44 @@ function renderCreaturesList() {
   const c = document.getElementById("list-creatures");
   if (!c) return;
   c.innerHTML = "";
-  const liste = DATA.personnages.filter(p => p.type === "creature");
+  const liste = DATA.personnages.filter(p => p.type === "creature" || p.estCreature);
   if (!liste.length) { c.innerHTML = `<p class="section-note">Aucune créature pour l'instant.</p>`; return; }
   liste.forEach(p => {
     const row = document.createElement("div");
     row.className = "admin-row";
     row.innerHTML = `
       <div class="info">
-        <div class="t">${escapeHtml(p.nom)} <span class="badge ok" style="font-size:9px; margin-left:6px;">Créature</span></div>
+        <div class="t">${escapeHtml(p.nom)} <span class="badge ok" style="font-size:9px; margin-left:6px;">${p.type === "sbires" ? "Créature (groupe)" : "Créature"}</span></div>
         <div class="s">${escapeHtml(p.race || "espèce non renseignée")}</div>
+      </div>
+      <div class="actions">
+        <a class="btn small" href="personnages/personnage.html?id=${encodeURIComponent(p.id)}" target="_blank">Voir</a>
+        <button class="btn small" onclick="ouvrirFormulaireDepuisOnglet('${p.id}')">Modifier</button>
+        <button class="btn small" onclick="exportOnePersonnage('${p.id}')">Exporter</button>
+        <button class="btn small" onclick="showPersonnageQr('${p.id}')">QR</button>
+        <button class="btn small danger" onclick="deletePersonnage('${p.id}')">Supprimer</button>
+      </div>`;
+    c.appendChild(row);
+  });
+}
+
+
+// ============================================================
+// VÉHICULES — onglet dédié (vaisseaux, speeders, marcheurs)
+// ============================================================
+function renderVehiculesList() {
+  const c = document.getElementById("list-vehicules");
+  if (!c) return;
+  c.innerHTML = "";
+  const liste = DATA.personnages.filter(p => p.type === "vaisseau");
+  if (!liste.length) { c.innerHTML = `<p class="section-note">Aucun véhicule pour l'instant.</p>`; return; }
+  liste.forEach(p => {
+    const row = document.createElement("div");
+    row.className = "admin-row";
+    row.innerHTML = `
+      <div class="info">
+        <div class="t">${escapeHtml(p.nom)} <span class="badge ok" style="font-size:9px; margin-left:6px;">Véhicule</span></div>
+        <div class="s">Gabarit ${escapeHtml(p.gabarit ?? "?")} · Vitesse ${escapeHtml(p.vitesse ?? "?")} · Manœuvrabilité ${escapeHtml(p.manoeuvrabilite ?? 0)}</div>
       </div>
       <div class="actions">
         <a class="btn small" href="personnages/personnage.html?id=${encodeURIComponent(p.id)}" target="_blank">Voir</a>
