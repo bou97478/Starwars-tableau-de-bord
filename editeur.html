@@ -39,10 +39,11 @@
 
   <div class="tabs">
     <button class="tab-btn active" data-tab="personnages">Personnages</button>
-    <button class="tab-btn" data-tab="lieux">Lieux</button>
+    <button class="tab-btn" data-tab="creatures">Créatures</button>
+    <button class="tab-btn" data-tab="vehicules">Véhicules</button>
     <button class="tab-btn" data-tab="unites">Unités</button>
     <button class="tab-btn" data-tab="zonesorgs">Zones &amp; organisations</button>
-    <button class="tab-btn" data-tab="creatures">Créatures</button>
+    <button class="tab-btn" data-tab="lieux">Lieux</button>
     <button class="tab-btn" data-tab="sauvegarde">Sauvegarde</button>
   </div>
 
@@ -50,7 +51,6 @@
   <div class="tab-panel active" id="tab-personnages">
     <div class="toolbar">
       <button class="btn primary" onclick="openPersonnageForm()">+ Nouveau personnage</button>
-      <button class="btn primary" onclick="openPersonnageForm(null, 'vaisseau')">+ Nouveau véhicule</button>
     </div>
 
     <div class="toolbar" style="flex-wrap:wrap; gap:10px;">
@@ -69,8 +69,6 @@
         <option value="">Tous les types</option>
         <option value="pj">Standard (PJ/PNJ)</option>
         <option value="sbires">Groupe de sbires</option>
-        <option value="vaisseau">Vaisseau / Véhicule</option>
-        <option value="creature">Créature</option>
       </select>
     </div>
 
@@ -93,6 +91,7 @@
           <option value="sbires">Groupe de sbires</option>
           <option value="vaisseau">Vaisseau / Véhicule (speeder, marcheur...)</option>
           <option value="creature">Créature (adversaire sans progression)</option>
+          <option value="creature_sbires">Créature en groupe de sbires</option>
         </select>
       </div>
 
@@ -323,6 +322,15 @@
         <button class="btn" onclick="closeForm('form-org')">Annuler</button>
       </div>
     </div>
+  </div>
+
+  <!-- ============ VÉHICULES ============ -->
+  <div class="tab-panel" id="tab-vehicules">
+    <div class="toolbar">
+      <button class="btn primary" onclick="ouvrirFormulaireDepuisOnglet(null, 'vaisseau')">+ Nouveau véhicule</button>
+    </div>
+    <p class="section-note">Vaisseaux, speeders et marcheurs. Ils s'assignent à un pilote dans l'appli de combat.</p>
+    <div class="admin-list" id="list-vehicules"></div>
   </div>
 
   <!-- ============ CRÉATURES ============ -->
