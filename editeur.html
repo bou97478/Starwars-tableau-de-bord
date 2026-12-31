@@ -42,6 +42,7 @@
     <button class="tab-btn" data-tab="lieux">Lieux</button>
     <button class="tab-btn" data-tab="unites">Unités</button>
     <button class="tab-btn" data-tab="zonesorgs">Zones &amp; organisations</button>
+    <button class="tab-btn" data-tab="creatures">Créatures</button>
     <button class="tab-btn" data-tab="sauvegarde">Sauvegarde</button>
   </div>
 
@@ -69,6 +70,7 @@
         <option value="pj">Standard (PJ/PNJ)</option>
         <option value="sbires">Groupe de sbires</option>
         <option value="vaisseau">Vaisseau / Véhicule</option>
+        <option value="creature">Créature</option>
       </select>
     </div>
 
@@ -80,8 +82,8 @@
 
       <div class="field-row">
         <div class="field"><label>Nom</label><input type="text" id="pf-nom"></div>
-        <div class="field"><label>Unité / cellule</label><select id="pf-unite"></select></div>
-        <div class="field"><label>Lieu (optionnel)</label><select id="pf-lieu"><option value="">— aucun —</option></select></div>
+        <div class="field" id="pf-f-unite"><label>Unité / cellule</label><select id="pf-unite"></select></div>
+        <div class="field" id="pf-f-lieu"><label>Lieu (optionnel)</label><select id="pf-lieu"><option value="">— aucun —</option></select></div>
       </div>
 
       <div class="field">
@@ -90,23 +92,24 @@
           <option value="pj">Standard (PJ / PNJ nommé)</option>
           <option value="sbires">Groupe de sbires</option>
           <option value="vaisseau">Vaisseau / Véhicule (speeder, marcheur...)</option>
+          <option value="creature">Créature (adversaire sans progression)</option>
         </select>
       </div>
 
       <div class="field-row">
         <div class="field"><label>Race</label><input type="text" id="pf-race"></div>
-        <div class="field"><label>Sexe</label><input type="text" id="pf-sexe"></div>
-        <div class="field"><label>Âge</label><input type="text" id="pf-age"></div>
-        <div class="field"><label>Taille</label><input type="text" id="pf-taille"></div>
+        <div class="field" id="pf-f-sexe"><label>Sexe</label><input type="text" id="pf-sexe"></div>
+        <div class="field" id="pf-f-age"><label>Âge</label><input type="text" id="pf-age"></div>
+        <div class="field" id="pf-f-taille"><label>Taille</label><input type="text" id="pf-taille"></div>
       </div>
 
-      <div class="field"><label>Motivation</label><input type="text" id="pf-motivation"></div>
+      <div class="field" id="pf-f-motivation"><label>Motivation</label><input type="text" id="pf-motivation"></div>
       <div class="field"><label>Historique</label><textarea id="pf-historique" placeholder="Un paragraphe par ligne vide entre deux paragraphes."></textarea></div>
 
       <div class="field-row">
-        <div class="field"><label>Obligation / Devoir</label><input type="text" id="pf-obligation"></div>
-        <div class="field"><label>Carrière</label><select id="pf-carriere" onchange="onCarriereChange()"></select><input type="text" id="pf-carriere-libre" placeholder="Nom de la carrière" style="display:none; margin-top:6px;"></div>
-        <div class="field"><label>Spécialisation</label><select id="pf-specialisation" onchange="onSpecialisationChange()"></select><input type="text" id="pf-specialisation-libre" placeholder="Nom de la spécialisation" style="display:none; margin-top:6px;"></div>
+        <div class="field" id="pf-f-obligation"><label>Obligation / Devoir</label><input type="text" id="pf-obligation"></div>
+        <div class="field" id="pf-f-carriere"><label>Carrière</label><select id="pf-carriere" onchange="onCarriereChange()"></select><input type="text" id="pf-carriere-libre" placeholder="Nom de la carrière" style="display:none; margin-top:6px;"></div>
+        <div class="field" id="pf-f-spec"><label>Spécialisation</label><select id="pf-specialisation" onchange="onSpecialisationChange()"></select><input type="text" id="pf-specialisation-libre" placeholder="Nom de la spécialisation" style="display:none; margin-top:6px;"></div>
       </div>
 
       <div class="field"><label>Portrait</label>
@@ -175,11 +178,13 @@
         <div class="field" style="flex:0 0 auto; align-self:end;"><button class="btn small" type="button" onclick="addArmeFromCatalogue()">+ Ajouter cette arme</button></div>
       </div>
 
+      <div id="pf-block-armure">
       <div class="section-title"><h2>Armure</h2><div class="rule"></div></div>
       <div class="field-row">
         <div class="field" style="flex:3;"><label>Armure (catalogue)</label><select id="pf-cat-armure" onchange="showArmureInfo()"></select></div>
       </div>
       <div class="panel-box" id="pf-armure-info" style="display:none;"></div>
+      </div>
 
       <div id="pf-block-vaisseau" style="display:none;">
         <div class="section-title"><h2>Caractéristiques de vaisseau</h2><div class="rule"></div></div>
@@ -318,6 +323,15 @@
         <button class="btn" onclick="closeForm('form-org')">Annuler</button>
       </div>
     </div>
+  </div>
+
+  <!-- ============ CRÉATURES ============ -->
+  <div class="tab-panel" id="tab-creatures">
+    <div class="toolbar">
+      <button class="btn primary" onclick="ouvrirFormulaireDepuisOnglet(null, 'creature')">+ Nouvelle créature</button>
+    </div>
+    <p class="section-note">Adversaires et créatures : pas d'expérience ni d'arbre de talents. Elles s'utilisent dans les combats comme un personnage standard.</p>
+    <div class="admin-list" id="list-creatures"></div>
   </div>
 
   <!-- ============ SAUVEGARDE ============ -->
